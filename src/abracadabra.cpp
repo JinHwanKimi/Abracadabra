@@ -68,7 +68,7 @@ int main(int argc, char *argv[]){
     idx=arg1.find("-h");
     // -h 输出帮助信息
     if (idx != string::npos || argc < 2){
-        cout<<"*** Abracadabra v0.1 , by SheepChef ***"<<endl;
+        cout<<"*** Abracadabra v0.1.1 , by SheepChef ***"<<endl;
         cout<<"Usage:"<<endl;
         cout<<"      abracadabra [arg] [input]"<<endl;
         cout<<"input   : a string to process"<<endl;
@@ -379,11 +379,46 @@ string enMap(PreCheckResult input,bool forceLink,bool forceBase64,bool forceDire
 
 string deMap(PreCheckResult input){
     string OriginStr = input.output;
-    string TempStr1;
+    string TempStr1,TempStrz;
     
     string temp,temp2,group,findtemp;
     string::size_type idx; 
     int size = OriginStr.length();
+    for(int i=0;i<size;){
+        int cplen = 1; //该死的C++，处理中文字符贼繁琐
+        int cplen2 = 1;
+        if((OriginStr[i] & 0xf8) == 0xf0) cplen = 4;
+        else if((OriginStr[i] & 0xf0) == 0xe0) cplen = 3;
+        else if((OriginStr[i] & 0xe0) == 0xc0) cplen = 2;
+        if((i + cplen) > OriginStr.length()) cplen = 1;
+
+        if((OriginStr[i+cplen] & 0xf8) == 0xf0) cplen2 = 4;
+        else if((OriginStr[i+cplen] & 0xf0) == 0xe0) cplen2 = 3;
+        else if((OriginStr[i+cplen] & 0xe0) == 0xc0) cplen2 = 2;
+        if((i + cplen + cplen) > OriginStr.length()) cplen2 = 1;
+        temp = OriginStr.substr(i, cplen);
+        if(i != size - cplen2){ //一次遍历两个字符，遇到倒数第一个的时候防止越界
+            temp2 = OriginStr.substr(i+cplen, cplen2);
+        }else{
+            temp2 = NULL_STR;
+        }
+        group = temp + temp2;
+
+        //到这儿循环的取字部分就完成了
+        //temp是前一个字，temp2是后一个字
+        if(temp == NULL_STR){ //如果这是空字符
+            i+=cplen; 
+            continue;
+        }else{//如果不是
+            TempStrz = TempStrz + temp; //加上
+            i+=cplen; 
+            continue;
+        }
+    }
+    //TempStrz为去除了标志位/占位符的密文
+    size = TempStrz.length();
+    OriginStr = TempStrz;
+
 
     for(int i=0;i<size;){
         int cplen = 1; //该死的C++，处理中文字符贼繁琐
